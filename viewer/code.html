@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 — カウンターのコードと解説</title>
+<meta name="claude:search" content="A Japanese code reading worksheet for beginners. It lists the 70 lines of a small counter app's HTML source with line numbers, shades each line by which part of the file it belongs to, and opens a short plain-language note when a line that has been covered is clicked. No app runs on this page; it is purely the annotated listing, like a marked-up printout of a program used in a lesson.">
+<style>
+  :root{--ink:#1a1a1f;--muted:#6b6b76;--line:#e3e3ea;--bg:#fff;--soft:#f7f7fa;--accent:#4a6cf7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--soft);line-height:1.7}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 6px}
+  h1{font-size:25px;margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 4px}
+  .linkout{display:inline-block;margin-top:14px;font-size:13.5px;color:var(--accent);text-decoration:none;border:1px solid #c9d6ff;background:#eef3ff;padding:7px 14px;border-radius:8px}
+  .linkout:hover{background:#dfe8ff}
+  section{background:var(--bg);border:1px solid var(--line);border-radius:14px;margin-top:24px;overflow:hidden}
+  .sec-head{padding:15px 20px;border-bottom:1px solid var(--line)}
+  .sec-head h2{font-size:15px;margin:0}
+  .sec-head p{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+  .map{width:100%;border-collapse:collapse;font-size:13.5px}
+  .map th,.map td{text-align:left;padding:9px 20px;border-bottom:1px solid var(--line)}
+  .map th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft)}
+  .map tr:last-child td{border-bottom:none}
+  .map .r{font-family:ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+  .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+  .legend{display:flex;gap:14px;padding:11px 20px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--soft)}
+  .code{margin:0;overflow-x:auto}
+  table.src{border-collapse:collapse;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.8}
+  table.src td{padding:0;white-space:pre;vertical-align:top}
+  td.ln{width:1%;text-align:right;padding:0 13px 0 16px;color:#a8a8b4;user-select:none;border-right:1px solid var(--line);background:var(--soft);font-variant-numeric:tabular-nums}
+  td.src-text{padding:0 20px 0 14px;width:99%;border-left:4px solid transparent}
+  tr.has-note{cursor:pointer}
+  tr.has-note td.ln{color:var(--accent);font-weight:700}
+  tr.has-note td.ln::after{content:"\00a0▸";font-size:10px}
+  tr.has-note:hover td.src-text{filter:brightness(.95)}
+  tr.open td.ln::after{content:"\00a0▾"}
+  tr.noterow td{padding:11px 20px 13px;background:#f2f6ff;border-top:1px dashed #b9ccff;border-bottom:1px dashed #b9ccff;white-space:normal;font-family:inherit;font-size:13.5px;color:#2b3a66;line-height:1.75}
+  tr.noterow code{background:#fff;border:1px solid #cdd9f5;border-radius:4px;padding:1px 4px;font-family:ui-monospace,monospace;font-size:.9em}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Code Reading Dojo</p>
+  <h1>Day 1 — コードと解説</h1>
+  <p class="sub">day01/index.html の中身、全70行。このページにカウンターは動きません。</p>
+  <a class="linkout" href="https://claude.ai/artifact/C5iBQ3HSmSZ5ewpyLYENbv">▶ 動くシステムを見る(別ページ)</a>
+
+  <section>
+    <div class="sec-head"><h2>このファイルの地図</h2><p>70行は4つの部屋に分かれています。色は下のコードと対応しています。</p></div>
+    <table class="map"><thead><tr><th>部屋</th><th>行</th><th>役割</th></tr></thead><tbody id="mapBody"></tbody></table>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>ソースコード(全70行)</h2><p>行番号が青い行は解説済み。クリックすると要点が開きます。</p></div>
+    <div class="legend" id="legend"></div>
+    <div class="code"><table class="src"><tbody id="srcBody"></tbody></table></div>
+  </section>
+
+  <footer>次回は 17〜21行目。<code>#count</code> のルールです。</footer>
+</div>
+<script>
+const SOURCE = ["<!DOCTYPE html>", "<html lang=\"ja\">", "<head>", "  <meta charset=\"UTF-8\">", "  <title>Day 1 - カウンター</title>", "  <style>", "    body {", "      font-family: sans-serif;", "      display: flex;", "      flex-direction: column;", "      align-items: center;", "      justify-content: center;", "      height: 100vh;", "      margin: 0;", "      background: #f4f4f8;", "    }", "    #count {", "      font-size: 72px;", "      font-weight: bold;", "      color: #333;", "    }", "    button {", "      font-size: 20px;", "      padding: 10px 24px;", "      margin: 4px;", "      border: none;", "      border-radius: 8px;", "      background: #4a6cf7;", "      color: white;", "      cursor: pointer;", "    }", "  </style>", "</head>", "<body>", "", "  <p id=\"count\">0</p>", "", "  <div>", "    <button id=\"plus\">+1</button>", "    <button id=\"minus\">-1</button>", "    <button id=\"reset\">リセット</button>", "  </div>", "", "  <script>", "    let count = 0;", "", "    const countElement = document.getElementById(\"count\");", "", "    function render() {", "      countElement.textContent = count;", "    }", "", "    document.getElementById(\"plus\").addEventListener(\"click\", function () {", "      count = count + 1;", "      render();", "    });", "", "    document.getElementById(\"minus\").addEventListener(\"click\", function () {", "      count = count - 1;", "      render();", "    });", "", "    document.getElementById(\"reset\").addEventListener(\"click\", function () {", "      count = 0;", "      render();", "    });", "  <\/script>", "", "</body>", "</html>"];
+const NOTES  = {"1": "<b>HTMLですという宣言。</b>ブラウザへの最初の挨拶。無いと表示が微妙に崩れる。閉じタグが無い例外的なタグ。", "2": "<b>いちばん外側の箱。</b><code>lang=\"ja\"</code> の部分を<b>属性</b>という(タグへの追加情報)。閉じるのは69行目。", "3": "<b>裏方部屋のはじまり。</b>ここに何を書いても画面には出ない。閉じるのは33行目。", "4": "<b>文字化け防止。</b>charset = 文字セット。「あ」を何番の数字で表すかの対応表が UTF-8。おまじないとして必ず書く。", "5": "<b>タブに出る題名。</b>本文には出ないが、ブックマーク名やGoogle検索結果の青いリンクになる。", "6": "<b>見た目部屋のはじまり。</b>ここから32行目までは HTML ではなく <b>CSS</b> という別の言語。タグが出てこなくなったらCSS。", "7": "<b>セレクタ。</b>「34行目の &lt;body&gt; に命令を出す」宣言。<code>{</code> から16行目の <code>}</code> までが命令の中身。", "8": "<b>書体はゴシック系。</b>sans = 無い、serif = 文字端の飾り。つまり飾りの無い書体。末尾の <code>;</code> を忘れるとそこから下が全部無視される。", "9": "<b>並べ方のスイッチ。</b>この行自体は見た目を変えない。変えるのは「中の子どもたちの並び方」。10〜12行目とセットで読む。", "10": "<b>方向は縦。</b>display:flex にすると自動で横並び(row)になるので縦に戻している。この並ぶ方向を<b>主軸</b>という。", "11": "<b>横方向の中央揃え。</b>align-items は主軸と直角の方向(=<b>交差軸</b>)を担当。今は主軸が縦なので交差軸は横。", "12": "<b>縦方向の中央揃え。</b>justify-content は<b>主軸</b>を担当。11行目と逆。全プログラマが一度は混乱する場所。", "13": "<b>高さは画面いっぱい。</b>vh = viewport height(窓の高さの1%)。高さが無いと12行目の「縦中央」が成立しない。<b>13→12 の依存関係</b>。", "14": "<b>デフォルトの打ち消し。</b>&lt;body&gt; にはブラウザが勝手に 8px の余白を付けている。消さないと高さが 100%+16px になりはみ出す。", "15": "<b>背景はほぼ白。</b>16進カラーコード。2文字ずつ 赤/緑/青。f4 f4 f8 は青がわずかに大きいので少し青みがかった白。", "16": "<b>7行目の <code>{</code> に対応する閉じ波かっこ。</b><code>{</code> と <code>}</code> は同じ深さに置く。守られていると対応関係が目で追える。"};
+const ROOMS  = [[1, 2, "外枠", "宣言と、いちばん外側の箱"], [3, 33, "head — 裏方", "画面に出ない情報"], [6, 32, "└ style — 見た目", "ここだけ CSS という別言語"], [34, 68, "body — 見えるもの", "数字1つとボタン3つ"], [50, 66, "└ script — 動き", "ここだけ JavaScript という別言語"]];
+const COLORS = ['#f0eef7','#eef4ff','#e4edff','#eefaf2','#dff3e8'];
+
+const mapBody = document.getElementById('mapBody');
+const legend  = document.getElementById('legend');
+ROOMS.forEach(function(r,i){
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><span class="chip" style="background:'+COLORS[i]+';border:1px solid rgba(0,0,0,.12)"></span>'+r[2]+'</td>'
+               + '<td class="r">'+r[0]+'–'+r[1]+'</td><td>'+r[3]+'</td>';
+  mapBody.appendChild(tr);
+  const s = document.createElement('span');
+  s.innerHTML = '<span class="chip" style="background:'+COLORS[i]+';border:1px solid rgba(0,0,0,.12)"></span>'+r[2];
+  legend.appendChild(s);
+});
+
+function colorFor(n){
+  let c = null;
+  ROOMS.forEach(function(r,i){ if(n>=r[0] && n<=r[1]) c = COLORS[i]; });
+  return c;
+}
+
+const tbody = document.getElementById('srcBody');
+SOURCE.forEach(function(text,i){
+  const n = i+1;
+  const tr = document.createElement('tr');
+  if (NOTES[n]) tr.className = 'has-note';
+
+  const ln = document.createElement('td');
+  ln.className = 'ln';
+  ln.textContent = n;
+
+  const code = document.createElement('td');
+  code.className = 'src-text';
+  code.textContent = (text === '') ? ' ' : text;
+  const c = colorFor(n);
+  if (c) code.style.background = c;
+
+  tr.appendChild(ln); tr.appendChild(code); tbody.appendChild(tr);
+
+  if (NOTES[n]) {
+    tr.addEventListener('click', function(){
+      const nx = tr.nextElementSibling;
+      if (nx && nx.classList.contains('noterow')) { nx.remove(); tr.classList.remove('open'); return; }
+      const nr = document.createElement('tr'); nr.className = 'noterow';
+      const td = document.createElement('td'); td.colSpan = 2;
+      td.innerHTML = '<b>'+n+'行目 — </b>' + NOTES[n];
+      nr.appendChild(td);
+      tr.parentNode.insertBefore(nr, tr.nextSibling);
+      tr.classList.add('open');
+    });
+  }
+});
+</script>
+</body>
+</html>
