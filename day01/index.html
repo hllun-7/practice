@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Day 1 - カウンター</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: #f4f4f8;
+    }
+    #count {
+      font-size: 72px;
+      font-weight: bold;
+      color: #333;
+    }
+    button {
+      font-size: 20px;
+      padding: 10px 24px;
+      margin: 4px;
+      border: none;
+      border-radius: 8px;
+      background: #4a6cf7;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <p id="count">0</p>
+
+  <div>
+    <button id="plus">+1</button>
+    <button id="minus">-1</button>
+    <button id="reset">リセット</button>
+  </div>
+
+  <script>
+    let count = 0;
+
+    const countElement = document.getElementById("count");
+
+    function render() {
+      countElement.textContent = count;
+    }
+
+    document.getElementById("plus").addEventListener("click", function () {
+      count = count + 1;
+      render();
+    });
+
+    document.getElementById("minus").addEventListener("click", function () {
+      count = count - 1;
+      render();
+    });
+
+    document.getElementById("reset").addEventListener("click", function () {
+      count = 0;
+      render();
+    });
+  </script>
+
+</body>
+</html>
